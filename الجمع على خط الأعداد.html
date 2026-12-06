@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الجمع على خط الأعداد</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500&display=swap">
+<style>
+:root{--bg:#FFFFFF;--text:#2C2C2A;--text2:#5F5E5A;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1F1F1E;--text:#F1EFE8;--text2:#B4B2A9}}
+:root[data-theme="dark"]{--bg:#1F1F1E;--text:#F1EFE8;--text2:#B4B2A9}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;line-height:1.6}
+main{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:22px;font-weight:500;text-align:center;margin:4px 0 12px}
+button{font-family:inherit;border:none;border-radius:14px;padding:11px 24px;font-size:16px;font-weight:500;margin:0 5px;cursor:pointer}
+.eqb{display:inline-block;min-width:44px;padding:4px 14px;border-radius:14px;font-size:30px;font-weight:500;text-align:center}
+@keyframes hop{0%{transform:translateY(0)}50%{transform:translateY(-24px)}100%{transform:translateY(0)}}
+@keyframes pop{0%{transform:scale(0);opacity:0}60%{transform:scale(1.35);opacity:1}100%{transform:scale(1);opacity:1}}
+.hopping{animation:hop .4s ease}
+.st{transform-box:fill-box;transform-origin:center;animation:pop .5s ease both}
+</style>
+</head>
+<body>
+<main>
+<h1>الجمع على خط الأعداد</h1>
+<div id="dots" style="display:flex;justify-content:center;gap:8px;margin-bottom:12px"></div>
+<div id="eq" style="display:flex;justify-content:center;align-items:center;gap:10px;direction:ltr;margin-bottom:10px"></div>
+<svg id="nl" viewBox="0 0 380 190" style="width:100%;display:block;direction:ltr" role="img" aria-label="خط الأعداد من صفر إلى تسعة">
+<defs>
+<marker id="m0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9z" fill="#534AB7"/></marker>
+<marker id="m1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9z" fill="#993C1D"/></marker>
+<marker id="m2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9z" fill="#0F6E56"/></marker>
+<marker id="m3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9z" fill="#993556"/></marker>
+</defs>
+<rect width="380" height="190" rx="16" fill="#E6F1FB"/>
+<circle cx="350" cy="28" r="14" fill="#FAC775"/>
+<ellipse cx="60" cy="26" rx="24" ry="9" fill="#fff"/><ellipse cx="76" cy="20" rx="14" ry="8" fill="#fff"/>
+<ellipse cx="200" cy="18" rx="20" ry="7" fill="#fff"/><ellipse cx="212" cy="13" rx="11" ry="6" fill="#fff"/>
+<path d="M0 168H380V174Q380 190 364 190H16Q0 190 0 174Z" fill="#97C459"/>
+<rect x="8" y="137" width="364" height="6" rx="3" fill="#B4B2A9"/>
+<g id="L"></g>
+<g id="fx" style="pointer-events:none"></g>
+<g id="frog" style="pointer-events:none;opacity:0;transform:translate(22px,118px);transition:transform .4s ease,opacity .2s"><g id="hop">
+<ellipse cx="0" cy="-10" rx="15" ry="11" fill="#97C459" stroke="#3B6D11" stroke-width="2"/>
+<circle cx="-8" cy="-20" r="6" fill="#97C459" stroke="#3B6D11" stroke-width="2"/><circle cx="8" cy="-20" r="6" fill="#97C459" stroke="#3B6D11" stroke-width="2"/>
+<circle cx="-8" cy="-21" r="3.6" fill="#fff"/><circle cx="8" cy="-21" r="3.6" fill="#fff"/>
+<circle cx="-8" cy="-21" r="1.8" fill="#173404"/><circle cx="8" cy="-21" r="1.8" fill="#173404"/>
+<circle cx="-11" cy="-8" r="2.5" fill="#F4C0D1"/><circle cx="11" cy="-8" r="2.5" fill="#F4C0D1"/>
+<path d="M-6 -8Q0 -3 6 -8" fill="none" stroke="#3B6D11" stroke-width="1.8" stroke-linecap="round"/>
+</g></g>
+</svg>
+<div id="msg" aria-live="polite" style="min-height:40px;text-align:center;margin:10px 0 8px"></div>
+<div style="text-align:center"><button id="check" style="background:#3B6D11;color:#fff">تحقق</button><button id="reset" style="background:#FAC775;color:#633806">إعادة</button><button id="next" style="display:none;background:#534AB7;color:#fff">السؤال التالي</button></div>
+</main>
+<script>
+const Q=[[3,4],[2,5],[6,3],[2,6],[1,8],[3,5]];
+const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const X=i=>22+i*37;
+const $=id=>document.getElementById(id);
+const COL=[['#AFA9EC','#534AB7','#26215C'],['#85B7EB','#185FA5','#042C53'],['#5DCAA5','#0F6E56','#04342C'],['#97C459','#3B6D11','#173404'],['#EF9F27','#854F0B','#412402'],['#F0997B','#993C1D','#4A1B0C'],['#F09595','#A32D2D','#501313'],['#ED93B1','#993556','#4B1528'],['#AFA9EC','#534AB7','#26215C'],['#85B7EB','#185FA5','#042C53']];
+const ARC=['#534AB7','#993C1D','#0F6E56','#993556'];
+const SC=['#FAC775','#ED93B1','#5DCAA5','#AFA9EC','#F0997B','#85B7EB'];
+let qi=0,start=null,pos=null,jumps=[],done=false;
+function setMsg(t,ok){
+$('msg').innerHTML=t?'<span style="display:inline-block;padding:8px 20px;border-radius:14px;font-size:16px;font-weight:500;background:'+(ok?'#EAF3DE;color:#27500A':'#FCEBEB;color:#791F1F')+'">'+t+'</span>':'';
+}
+function star(cx,cy,R,r){let p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,d=i%2?r:R;p.push((cx+d*Math.cos(a)).toFixed(1)+','+(cy+d*Math.sin(a)).toFixed(1));}return p.join(' ');}
+function burst(cx,cy){
+const o=[[-34,-4,9],[-18,-30,11],[0,-44,9],[20,-30,11],[36,-6,9],[0,-18,7]];
+$('fx').innerHTML=o.map((q,i)=>'<polygon class="st" style="animation-delay:'+(i*60)+'ms" points="'+star(cx+q[0],cy+q[1],q[2],q[2]*0.45)+'" fill="'+SC[i]+'" stroke="#854F0B" stroke-width="0.8"/>').join('');
+}
+function confetti(){
+const pts=[[30,50,12],[90,90,9],[150,40,14],[210,80,10],[270,45,13],[330,85,11],[60,130,10],[130,120,12],[200,125,9],[260,120,13],[320,135,10],[180,60,16]];
+$('fx').innerHTML=pts.map((q,i)=>i%3===2?'<circle class="st" style="animation-delay:'+(i*70)+'ms" cx="'+q[0]+'" cy="'+q[1]+'" r="'+(q[2]*0.6)+'" fill="'+SC[i%6]+'"/>':'<polygon class="st" style="animation-delay:'+(i*70)+'ms" points="'+star(q[0],q[1],q[2],q[2]*0.45)+'" fill="'+SC[i%6]+'" stroke="#854F0B" stroke-width="0.8"/>').join('');
+}
+function dots(){
+$('dots').innerHTML=Q.map((_,i)=>'<span style="width:14px;height:14px;border-radius:50%;background:'+(i<qi?'#97C459':i===qi?'#7F77DD':'#D3D1C7')+';border:2px solid '+(i<qi?'#3B6D11':i===qi?'#534AB7':'#B4B2A9')+'"></span>').join('');
+}
+function eq(a,b,ans){
+$('eq').innerHTML='<span class="eqb" style="background:#CECBF6;color:#3C3489">'+ar(a)+'</span><span style="font-size:28px;color:var(--text2)">+</span><span class="eqb" style="background:#9FE1CB;color:#085041">'+ar(b)+'</span><span style="font-size:28px;color:var(--text2)">=</span><span class="eqb" style="background:'+(ans===null?'#FAC775;color:#633806':'#C0DD97;color:#27500A')+'">'+(ans===null?'؟':ar(ans))+'</span>';
+}
+function placeFrog(first){
+const f=$('frog');
+if(first){f.style.transition='none';f.style.transform='translate('+X(pos)+'px,118px)';void f.offsetWidth;f.style.transition='transform .4s ease,opacity .2s';f.style.opacity=1;}
+else{f.style.transform='translate('+X(pos)+'px,118px)';const h=$('hop');h.classList.remove('hopping');void h.getBoundingClientRect();h.classList.add('hopping');}
+}
+function load(){
+const [a,b]=Q[qi];start=null;pos=null;jumps=[];done=false;
+eq(a,b,null);dots();$('fx').innerHTML='';$('frog').style.opacity=0;
+$('next').style.display='none';$('check').style.display='';$('reset').style.display='';
+setMsg('');draw();
+}
+function draw(){
+let s='';
+jumps.forEach((j,k)=>{const x1=X(j.from),x2=X(j.to),mx=(x1+x2)/2,h=Math.min(70,24+(x2-x1)*0.3),c=k%4,ly=122-h;
+s+='<path d="M'+x1+' 122Q'+mx+' '+(122-2*h)+' '+(x2-2)+' 121" fill="none" stroke-width="3" stroke-linecap="round" marker-end="url(#m'+c+')" stroke="'+ARC[c]+'"/>';
+s+='<circle cx="'+mx+'" cy="'+ly+'" r="11" fill="'+ARC[c]+'"/><text x="'+mx+'" y="'+(ly+4.5)+'" text-anchor="middle" font-size="14" font-weight="500" fill="#fff">'+ar(j.to-j.from)+'</text>';});
+const vis=start===null?[]:[start].concat(jumps.map(j=>j.to));
+for(let i=0;i<=9;i++){
+const c=COL[i],on=vis.indexOf(i)>-1;
+s+='<circle cx="'+X(i)+'" cy="140" r="'+(on?17:15)+'" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="'+(on?4:2)+'"/>';
+s+='<text x="'+X(i)+'" y="146" text-anchor="middle" font-size="17" font-weight="500" fill="'+c[2]+'">'+ar(i)+'</text>';
+}
+for(let i=0;i<=9;i++)s+='<rect data-n="'+i+'" x="'+(X(i)-18)+'" y="104" width="36" height="72" fill="transparent" style="cursor:pointer"/>';
+$('L').innerHTML=s;
+}
+$('nl').addEventListener('click',e=>{
+const t=e.target.closest('[data-n]');if(!t||done)return;
+const n=+t.dataset.n;setMsg('');
+if(start===null){start=n;pos=n;draw();placeFrog(true);return;}
+if(n>pos){jumps.push({from:pos,to:n});pos=n;draw();placeFrog(false);}
+});
+$('check').onclick=()=>{
+if(done)return;
+const [a,b]=Q[qi];
+if(start===null){setMsg('لم تقفز بعد',false);return;}
+if((start===a||start===b)&&pos===a+b){
+done=true;eq(a,b,pos);setMsg('إجابة صحيحة',true);burst(X(pos),96);
+$('check').style.display='none';$('reset').style.display='none';
+$('next').style.display='';$('next').textContent=qi===Q.length-1?'إنهاء':'السؤال التالي';
+}else setMsg('إجابة غير صحيحة. حاول مرة أخرى.',false);
+};
+$('reset').onclick=load;
+function nextH(){
+if(qi<Q.length-1){qi++;load();}
+else{
+qi=Q.length;dots();$('L').innerHTML='';$('frog').style.opacity=0;confetti();
+$('eq').innerHTML='<span class="eqb" style="background:#FAC775;color:#633806;font-size:28px;padding:6px 26px">أحسنت!</span>';
+setMsg('أنهيت جميع الأسئلة',true);
+$('next').textContent='ابدأ من جديد';
+$('next').onclick=()=>{qi=0;$('next').onclick=nextH;load();};
+}
+}
+$('next').onclick=nextH;
+load();
+</script>
+</body>
+</html>
